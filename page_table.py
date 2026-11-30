@@ -4,9 +4,13 @@ class PageTable:
 
     def __init__(self):
         self.entries = {}
+        self.pagetable_hits = 0 # count of successful lookups in the page table
 
     def lookup(self, virtual_page):
-        return self.entries.get(virtual_page)
+        physical_page = self.entries.get(virtual_page)
+        if physical_page is not None:
+            self.pagetable_hits += 1
+            return physical_page
 
     def map_page(self, virtual_page, physical_page):
         if not isinstance(virtual_page, int) or not 0 <= virtual_page < self.MAX_ENTRIES:
@@ -39,3 +43,6 @@ class PageTable:
         unused_entries = self.MAX_ENTRIES - self.used_entries()
         wasted_bits = unused_entries * bits_per_entry
         return wasted_bits // 8
+
+    def get_pagetable_hits(self):
+        return self.pagetable_hits
