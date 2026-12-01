@@ -82,6 +82,19 @@ def print_page_table_usage_per_process(num, file,used_page, percent_used, page_w
     print(f"\tPage Table Wasted: {page_wasted} bytes")
     print()
     
+def print_cache_simulation_results(total_cache_accesses, instruction_bytes, srcdst_bytes
+                                    , cache_hits, cache_misses, compulsory_misses, conflict_misses):
+    print()
+    print("***** CACHE SIMULATION RESULTS *****")
+    print()
+    print(f"{'Total Cache Accesses:':<40}{total_cache_accesses}")
+    print(f"{'--- Instruction Bytes:':<40}{instruction_bytes}")
+    print(f"{'--- SrcDst Bytes:':<40}{srcdst_bytes}")
+    print(f"{'Cache Hits:':<40}{cache_hits}")
+    print(f"{'Cache Misses:':<40}{cache_misses}")
+    print(f"{'--- Compulsory Misses:':<40}{compulsory_misses}")
+    print(f"{'--- Conflict Misses:':<40}{conflict_misses}")
+    
 
 import sys
 
@@ -106,6 +119,7 @@ def save_output(filename):
             print_input_parameters(512, 16, 4, "Round Robin", 1024, 75, 100)
             print_cache_calculated_values(32768, 13, 13, 8192, 57344, 581632, 39.76)
             print_physical_memory_values(262144, 196608, 19, 3735552)
+            print_cache_simulation_results(1000, 500, 500)
 
         finally:
             sys.stdout = original_stdout
