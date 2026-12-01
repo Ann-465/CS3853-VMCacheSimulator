@@ -95,6 +95,17 @@ def print_cache_simulation_results(total_cache_accesses, instruction_bytes, srcd
     print(f"{'--- Compulsory Misses:':<40}{compulsory_misses}")
     print(f"{'--- Conflict Misses:':<40}{conflict_misses}")
     
+def print_cache_hit_and_miss_rate(hit_rate, miss_rate, cpi):
+    print()
+    print("***** ***** CACHE HIT & MISS RATE: ***** *****")
+    print()
+    print(f"{'Hit Rate:':<40}{hit_rate:.2f}%")
+    print(f"{'Miss Rate:':<40}{miss_rate:.2f}%")
+    print(f"{'CPI:':<40}{cpi} Cycles/Instruction")
+    print(f"{'Unused Cache Space:':<40}{cpi} Cycles/Instruction")
+    print(f"{'Unused Cache Blocks:':<40}{cpi} Cycles/Instruction")
+    
+    
 
 import sys
 
