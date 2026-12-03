@@ -21,6 +21,9 @@ class Cache:
         self.hits = 0
         self.misses = 0
 
+        self.compulsory_misses = 0
+        self.conflict_misses = 0
+
     def map_address(self, physical_address):
         #Return the block number, set index, tag, and byte offset.
 
@@ -49,8 +52,10 @@ class Cache:
 
         try:
             invalid_way = cache_set.index(None)
+            self.compulsory_misses += 1
             cache_set[invalid_way] = tag
         except ValueError:
+            self.conflict_misses += 1
             if self.replacement_policy == "RR":
                 victim_way = self.next_victim[address["set_index"]]
                 self.next_victim[address["set_index"]] = (
