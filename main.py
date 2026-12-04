@@ -19,7 +19,9 @@ from output import (
     print_physical_memory_values,
     print_virtual_memory_simulation_results,
     print_virtual_pages_mapped,
-    print_page_table_usage_per_process
+    print_page_table_usage_per_process,
+    print_cache_simulation_results,
+    print_cache_hit_and_miss_rate
 )
 
 import page_table
@@ -214,6 +216,8 @@ def main():
                 page_wasted = page_table.wasted_bytes(pte_bits)
                 print_page_table_usage_per_process(num, trace_file, used_page, 
                                                    percent_used, page_wasted)
+                
+            
 
 
     

@@ -82,12 +82,12 @@ def print_page_table_usage_per_process(num, file,used_page, percent_used, page_w
     print(f"\tPage Table Wasted: {page_wasted} bytes")
     print()
     
-def print_cache_simulation_results(total_cache_accesses, instruction_bytes, srcdst_bytes
+def print_cache_simulation_results(total_cache_accesses, addresses, instruction_bytes, srcdst_bytes
                                     , cache_hits, cache_misses, compulsory_misses, conflict_misses):
     print()
     print("***** CACHE SIMULATION RESULTS *****")
     print()
-    print(f"{'Total Cache Accesses:':<40}{total_cache_accesses}")
+    print(f"{'Total Cache Accesses:':<40}{total_cache_accesses} ({addresses} addresses)")
     print(f"{'--- Instruction Bytes:':<40}{instruction_bytes}")
     print(f"{'--- SrcDst Bytes:':<40}{srcdst_bytes}")
     print(f"{'Cache Hits:':<40}{cache_hits}")
@@ -95,15 +95,16 @@ def print_cache_simulation_results(total_cache_accesses, instruction_bytes, srcd
     print(f"{'--- Compulsory Misses:':<40}{compulsory_misses}")
     print(f"{'--- Conflict Misses:':<40}{conflict_misses}")
     
-def print_cache_hit_and_miss_rate(hit_rate, miss_rate, cpi):
+def print_cache_hit_and_miss_rate(hit_rate, miss_rate, cpi, number_of_instructions, unused_cache_space, 
+                                  total_cache_space, waste_percentage, waste_cost, unused_cache_blocks, total_cache_blocks):
     print()
     print("***** ***** CACHE HIT & MISS RATE: ***** *****")
     print()
     print(f"{'Hit Rate:':<40}{hit_rate:.2f}%")
     print(f"{'Miss Rate:':<40}{miss_rate:.2f}%")
-    print(f"{'CPI:':<40}{cpi} Cycles/Instruction")
-    print(f"{'Unused Cache Space:':<40}{cpi} Cycles/Instruction")
-    print(f"{'Unused Cache Blocks:':<40}{cpi} Cycles/Instruction")
+    print(f"{'CPI:':<40}{cpi} Cycles/Instruction ({number_of_instructions} instructions)")
+    print(f"{'Unused Cache Space:':<40}{unused_cache_space:.2f} KB / {total_cache_space:.2f} KB = {waste_percentage:.2f}% Waste: ${waste_cost:.2f}/chip")
+    print(f"{'Unused Cache Blocks:':<40}{unused_cache_blocks} / {total_cache_blocks}")
     
     
 
