@@ -56,6 +56,7 @@ class Cache:
             cache_set[invalid_way] = tag
         except ValueError:
             self.conflict_misses += 1
+            
             if self.replacement_policy == "RR":
                 victim_way = self.next_victim[address["set_index"]]
                 self.next_victim[address["set_index"]] = (
@@ -67,3 +68,21 @@ class Cache:
             cache_set[victim_way] = tag
 
         return False
+
+    def invalidate_page(self, physical_page):
+        # Remove cached blocks belonging to this physical page.
+        page_start = physical_page * 4096
+        page_end = page_start + 4096
+
+        for set_index, cache_set in enumerate(self.sets):
+            for way, tag in enumerate(cache_set):
+                if tag is None:
+                    continue
+
+                block_number = tag * self.num_sets + set_index
+                block_address = block_number * self.block_size
+
+                if page_start <= block_address < page_end:
+                    cache_set[way] = None
+
+    
