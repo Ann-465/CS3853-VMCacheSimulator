@@ -100,9 +100,9 @@ def print_cache_hit_and_miss_rate(hit_rate, miss_rate, cpi, number_of_instructio
     print()
     print("***** ***** CACHE HIT & MISS RATE: ***** *****")
     print()
-    print(f"{'Hit Rate:':<40}{hit_rate:.2f}%")
-    print(f"{'Miss Rate:':<40}{miss_rate:.2f}%")
-    print(f"{'CPI:':<40}{cpi} Cycles/Instruction ({number_of_instructions} instructions)")
+    print(f"{'Hit Rate:':<40}{hit_rate:.4f}%")
+    print(f"{'Miss Rate:':<40}{miss_rate:.4f}%")
+    print(f"{'CPI:':<40}{cpi:.2f} Cycles/Instruction ({number_of_instructions} instructions)")
     print(f"{'Unused Cache Space:':<40}{unused_cache_space:.2f} KB / {total_cache_space:.2f} KB = {waste_percentage:.2f}% Waste: ${waste_cost:.2f}/chip")
     print(f"{'Unused Cache Blocks:':<40}{unused_cache_blocks} / {total_cache_blocks}")
     

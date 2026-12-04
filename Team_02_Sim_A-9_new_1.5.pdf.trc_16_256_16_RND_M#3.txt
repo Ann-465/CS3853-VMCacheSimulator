@@ -1,0 +1,69 @@
+Cache Simulator - CS 3853 - Team #2
+
+Trace File(s):
+A-9_new_1.5.pdf.trc
+
+***** Cache Input Parameters *****
+
+Cache Size:                             256 KB
+Block Size:                             16 bytes
+Associativity:                          16
+Replacement Policy:                     Random
+Physical Memory:                        1024 MB
+Percent Memory Used by System:          75.0%
+Instructions / Time Slice:              100
+
+***** Cache Calculated Values *****
+
+Total # Blocks:                         16384
+Tag Size:                               16 bits
+Index Size:                             10 bits
+Total # Rows:                           1024
+Overhead Size:                          34816 bytes
+Implementation Memory Size:             290.00 KB (296960 bytes)
+Cost:                                   $20.30 @ $0.07 per KB
+
+***** Physical Memory Calculated Values *****
+
+Number of Physical Pages:               262144
+Number of Pages for System:             196608
+Size of Page Table Entry:               19 bits
+Total RAM for Page Table(s):            622592 bytes
+
+***** VIRTUAL MEMORY SIMULATION RESULTS *****
+
+Physical Pages Used By SYSTEM:          196608
+Pages Available to User:                65536
+
+Virtual Pages Mapped:                   669
+	------------------------------
+	Page Table Hits:                    348669
+
+	Pages from Free:                    669
+
+	Total Page Faults:                  0
+
+Page Table Usage Per Process:
+------------------------------
+[0] A-9_new_1.5.pdf.trc:
+	Used Page Table Entries: 669 ( 0.13%)
+	Page Table Wasted: 1243595 bytes
+
+
+***** CACHE SIMULATION RESULTS *****
+
+Total Cache Accesses:                   386454 (349255 addresses)
+--- Instruction Bytes:                  737635
+--- SrcDst Bytes:                       355732
+Cache Hits:                             373971
+Cache Misses:                           12483
+--- Compulsory Misses:                  12235
+--- Conflict Misses:                    248
+
+***** ***** CACHE HIT & MISS RATE: ***** *****
+
+Hit Rate:                               96.7699%
+Miss Rate:                              3.2301%
+CPI:                                    4.55 Cycles/Instruction (260322 instructions)
+Unused Cache Space:                     73.44 KB / 290.00 KB = 25.32% Waste: $5.14/chip
+Unused Cache Blocks:                    4149 / 16384

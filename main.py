@@ -1,6 +1,12 @@
 import argparse
 import os
 from contextlib import redirect_stdout
+from itertools import islice
+from collections import deque
+
+from cache import Cache
+
+import cpi_performancestats as stats
 
 from cache_calculate import (
     numBlocks, tagsize, numRows, indexsize,
@@ -127,58 +133,97 @@ def main():
     
     virtual_pages_mapped = 0
     
-    for process_id, trace_file in enumerate(trace_files):
-        
-        page_table = page_tables[process_id]
-        
-        with open(trace_file, "r") as f:
-            lines = [line.strip() for line in f.readlines() if line.strip()]
-            
-        for i in range(0, len(lines), 2):
-            if i + 1 >= len(lines):
-                break
-            
-            eip_parts = lines[i].split()
-            mem_parts = lines[i + 1].split()
-            
-            if len(eip_parts) < 3 or len(mem_parts) < 6:
-                continue
-            
-            address = []
-            
-            address.append(int(eip_parts[2], 16))
-            
-            if mem_parts[2] != "--------":
-                address.append(int(mem_parts[1], 16))
-            
-            if mem_parts[5] != "--------":
-                address.append(int(mem_parts[4], 16))
+    cache = Cache(cache_size, block_size, associativity, replacement_policy)
+    
+    total_instructions = 0
+    addressesm = 0
+    data_accesses = 0
+    instruction_bytes = 0
+    srcdst_bytes = 0
+    
+    def records(filename):
+        with open(filename, "r") as f:
+            lines = (line.strip() for line in f if line.strip())
+            for line in lines:
+                eip = line.split()
+                mem = next(lines, "").split()
+                if len(eip) < 3 or len(mem) < 6:
+                    raise ValueError(f"Invalid trace file format in {filename}")
+                length = int(eip[1][1:3])
+                if length <= 0:
+                    raise ValueError(f"Invalid instruction length in {filename}")
+                accesses = [(int(eip[2], 16), length)]
+                for addr, value_idx in [(1, 2), (4, 5)]:
+                    if mem[value_idx] != "--------":
+                        accesses.append((int(mem[addr], 16), 4))
+                yield accesses
                 
-            for addr in address:
-                virtual_page = page_table.get_page_number(addr)
-                
-                physical_page = page_table.lookup(virtual_page)
-                
-                if physical_page is not None:
-                    page_table_hits += 1
-                else:
-                    physical_page, old_page = memory_manager.allocate_page(process_id, virtual_page)
+    def access_range(process_id, addr, length):
+        nonlocal page_table_hits, virtual_pages_mapped
+        table = page_tables[process_id]
+        while length > 0:
+            if not 0 <= addr < 0x80000000:
+                print(f"Invalid address: {addr:#010x}")
+                print(f"Process ID: {process_id}")
+                print(f"Trace file: {trace_files[process_id]}")
+                print(f"Length: {length}")
+            virtual_page = table.get_page_number(addr)
+            offset = addr % PageTable.PAGE_SIZE
+            chunk = min(length, PageTable.PAGE_SIZE - offset)
+            physical_page = table.lookup(virtual_page)
+            if physical_page is not None:
+                page_table_hits += 1
+            else:
+                physical_page, old_page = memory_manager.allocate_page(process_id, virtual_page)
+                if old_page is not None:
+                    old_pid, old_vpage = old_page
+                    page_tables[old_pid].unmap_page(old_vpage)
+                    cache.invalidate_page(physical_page)
+                table.map_page(virtual_page, physical_page)
+                virtual_pages_mapped += 1
+            physical_address = physical_page * PageTable.PAGE_SIZE + offset
+            end = physical_address + chunk
+            while physical_address < end:
+                cache.access(physical_address)
+                physical_address += block_size - (physical_address % block_size)
+            addr += chunk
+            length -= chunk
                     
-                    if old_page is not None:
-                        old_process_id, old_virtual_page = old_page
-                        old_process_table = page_tables[old_process_id]
-                        old_process_table.unmap_page(old_virtual_page)
+    pending = deque((pid, records(name)) for pid, name in enumerate(trace_files))
+    while pending:
+        pid, iterator = pending.popleft()
+        batch = iterator if time_slice == -1 else islice(iterator, time_slice)
+        count = 0
+        for accesses in batch:
+            count += 1
+            total_instructions += 1
+            instruction_bytes += accesses[0][1]
+            addressesm += len(accesses)
+            data_accesses += len(accesses) - 1
+            srcdst_bytes += sum(length for _, length in accesses[1:])
+            for addr, length in accesses:
+                access_range(pid, addr, length)
+        if time_slice != -1 and count == time_slice:
+            pending.append((pid, iterator))
+            
+    cache_hits = cache.hits
+    cache_misses = cache.misses
+    compulsory_misses = cache.compulsory_misses
+    conflict_misses = cache.conflict_misses
+    total_cache_accesses = stats.calculate_total_cache_accesses(cache_hits, compulsory_misses, conflict_misses)
+    hit_rate = stats.calculate_hit_rate(cache_hits, total_cache_accesses)
+    miss_rate = stats.calculate_miss_rate(hit_rate)
+    total_cycles = stats.calculate_total_cycles(block_size, total_instructions, cache_misses, cache_hits, memory_manager.page_faults, data_accesses)
+    cpi = stats.calculate_cpi(total_instructions, total_cycles)
+    unused_cache_blocks = sum(way is None for row in cache.sets for way in row)
+    total_cache_space = implementation_bytes / 1024
+    unused_cache_space = unused_cache_blocks * (block_size + overhead_bytes / total_blocks) / 1024
+    waste_percentage = stats.calculate_waste_percentage(unused_cache_space, total_cache_space)
+    waste_cost = stats.calculate_wasted_cost(unused_cache_space)
                         
-                    page_table.map_page(virtual_page, physical_page)
-                    
-                    virtual_pages_mapped += 1
-                    
-                    
-                        
-                        
-
+    file_name = f"Team_02_Sim_{'_'.join(trace_files)}_{associativity}_{cache_size}_{block_size}_{replacement_policy}_M#3.txt"
     # Print results
-    with open("output.txt", "w") as f:
+    with open(file_name, "w") as f:
         with redirect_stdout(f):
             print_header(2, trace_files)
             policy_name = (
@@ -217,9 +262,11 @@ def main():
                 print_page_table_usage_per_process(num, trace_file, used_page, 
                                                    percent_used, page_wasted)
                 
-            print_cache_simulation_results()
+            print_cache_simulation_results(total_cache_accesses, addressesm, instruction_bytes, srcdst_bytes,
+                                           cache_hits, cache_misses, compulsory_misses, conflict_misses)
             
-            print_cache_hit_and_miss_rate()
+            print_cache_hit_and_miss_rate(hit_rate, miss_rate, cpi, total_instructions, unused_cache_space,
+                                          total_cache_space, waste_percentage, waste_cost, unused_cache_blocks, total_blocks)
 
 
     
