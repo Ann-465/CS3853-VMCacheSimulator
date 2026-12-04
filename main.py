@@ -217,7 +217,9 @@ def main():
                 print_page_table_usage_per_process(num, trace_file, used_page, 
                                                    percent_used, page_wasted)
                 
+            print_cache_simulation_results()
             
+            print_cache_hit_and_miss_rate()
 
 
     
